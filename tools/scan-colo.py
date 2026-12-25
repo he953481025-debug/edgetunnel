@@ -7,13 +7,14 @@
   3. 复测：每个地区延迟最低的一批候选，各做多次 TCP 握手，统计失败和卡顿，并再次核对机房
   4. 测速：逐个单连接下载，最后按 异常率 -> 下载速度 -> 延迟 排序，输出可直接粘贴到 ADD.txt 的行
 
+--domain 要填自己的节点域名：有些 Cloudflare IP 能打开别的站点，却打不开你的域名，用公共站点测会选出坏节点。
 同一个 IP 在不同网络下可能落到不同机房，要在实际使用节点的那张网上跑，并先关掉代理（含 TUN 模式）。
 
 用法（Windows 上把 python3 换成 python 或 py）：
-  python3 tools/scan-colo.py --regions SG
-  python3 tools/scan-colo.py --regions SG,TPE --ports 443,8443 --threads 128
-  python3 tools/scan-colo.py --source official --per-range 100
-  python3 tools/scan-colo.py --check ips.txt        # 不扫描，只复测已有节点（ADD.txt 格式，每行一个）
+  python3 tools/scan-colo.py --domain 你的.pages.dev --regions SG
+  python3 tools/scan-colo.py --domain 你的.pages.dev --regions SG,TPE --ports 443,8443 --threads 128
+  python3 tools/scan-colo.py --domain 你的.pages.dev --source official --per-range 100
+  python3 tools/scan-colo.py --domain 你的.pages.dev --check ips.txt        # 不扫描，只复测已有节点（ADD.txt 格式，每行一个）
 """
 import argparse
 import concurrent.futures as cf
@@ -357,7 +358,7 @@ def parse_args():
     p.add_argument("--interval", type=float, default=0.5, help="复测握手间隔秒数")
     p.add_argument("--max-bad", type=float, default=0.1, help="失败加卡顿的比例超过它就淘汰，默认 0.1")
     p.add_argument("--speed-mb", type=int, default=3, help="测速下载大小 MB，0 关闭")
-    p.add_argument("--domain", default="cdnjs.cloudflare.com", help="探测用的 Cloudflare 站点，可填自己的节点域名")
+    p.add_argument("--domain", required=True, help="自己的节点域名（如 xxx.pages.dev）。有些 Cloudflare IP 能开别的站，却开不了你的域名")
     p.add_argument("--out-dir", default=os.path.dirname(os.path.abspath(__file__)), help="CSV 和网段缓存目录，默认脚本同目录")
     p.add_argument("--refresh", action="store_true", help="重新拉取网段（默认复用 7 天内的缓存）")
     p.add_argument("--force", action="store_true", help="检测到代理接管流量时仍继续")
